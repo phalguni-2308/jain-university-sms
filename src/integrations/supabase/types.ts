@@ -14,16 +14,200 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      admin_email_allowlist: {
+        Row: {
+          created_at: string
+          email: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+        }
+        Relationships: []
+      }
+      institution_settings: {
+        Row: {
+          about: string
+          address: string
+          email: string
+          id: number
+          logo_path: string | null
+          name: string
+          phone: string
+          updated_at: string
+          website: string
+        }
+        ComputedFields: never
+        Insert: {
+          about: string
+          address: string
+          email: string
+          id?: number
+          logo_path?: string | null
+          name: string
+          phone: string
+          updated_at?: string
+          website: string
+        }
+        Update: {
+          about?: string
+          address?: string
+          email?: string
+          id?: number
+          logo_path?: string | null
+          name?: string
+          phone?: string
+          updated_at?: string
+          website?: string
+        }
+        Relationships: []
+      }
+      student_documents: {
+        Row: {
+          file_name: string
+          id: string
+          object_path: string
+          student_id: string
+          uploaded_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          file_name: string
+          id?: string
+          object_path: string
+          student_id: string
+          uploaded_at?: string
+        }
+        Update: {
+          file_name?: string
+          id?: string
+          object_path?: string
+          student_id?: string
+          uploaded_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_documents_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      students: {
+        Row: {
+          admission_date: string
+          batch: string
+          course: string
+          created_at: string
+          full_name: string
+          id: string
+          institution_id: number
+          photo_path: string | null
+          semester: string
+          status: string
+          student_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          admission_date: string
+          batch: string
+          course: string
+          created_at?: string
+          full_name: string
+          id?: string
+          institution_id?: number
+          photo_path?: string | null
+          semester: string
+          status?: string
+          student_id: string
+          updated_at?: string
+        }
+        Update: {
+          admission_date?: string
+          batch?: string
+          course?: string
+          created_at?: string
+          full_name?: string
+          id?: string
+          institution_id?: number
+          photo_path?: string | null
+          semester?: string
+          status?: string
+          student_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "students_institution_id_fkey"
+            columns: ["institution_id"]
+            isOneToOne: false
+            referencedRelation: "institution_settings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      current_user_is_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      search_students: {
+        Args: { p_page?: number; p_page_size?: number; p_query?: string }
+        Returns: {
+          admission_date: string
+          batch: string
+          course: string
+          created_at: string
+          full_name: string
+          id: string
+          photo_path: string
+          semester: string
+          status: string
+          student_id: string
+          total_count: number
+        }[]
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +334,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin"],
+    },
   },
 } as const
