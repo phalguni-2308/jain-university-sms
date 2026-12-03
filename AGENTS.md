@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application structure
+
+Public university pages use top-level TanStack routes; private administration belongs under the authenticated route layout, with server functions and row policies enforcing data access independently of the page gate.
