@@ -5,8 +5,8 @@ import type { Database, Tables } from "@/integrations/supabase/types";
 import { verifyStudentIdSchema } from "@/lib/admin.schemas";
 
 export type PublicInstitution = Pick<
-  Tables<"institution_settings">,
-  "about" | "address" | "email" | "id" | "name" | "phone" | "website"
+  Tables<"institution_public">,
+  "about" | "address" | "email" | "id" | "name" | "website"
 > & { logoUrl: string | null };
 
 function makePublicClient(url: string, key: string) {
@@ -37,8 +37,8 @@ export const getPublicInstitution = createServerFn({ method: "GET" }).handler(as
 
   const publicClient = makePublicClient(url, key);
   const { data, error } = await publicClient
-    .from("institution_settings")
-    .select("id, name, address, phone, email, website, about, logo_path")
+    .from("institution_public")
+    .select("id, name, address, email, website, about, logo_path")
     .eq("id", 1)
     .maybeSingle();
 
@@ -57,7 +57,6 @@ export const getPublicInstitution = createServerFn({ method: "GET" }).handler(as
     id: data.id,
     name: data.name,
     address: data.address,
-    phone: data.phone,
     email: data.email,
     website: data.website,
     about: data.about,

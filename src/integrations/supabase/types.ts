@@ -149,6 +149,13 @@ export type Database = {
             foreignKeyName: "students_institution_id_fkey"
             columns: ["institution_id"]
             isOneToOne: false
+            referencedRelation: "institution_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "students_institution_id_fkey"
+            columns: ["institution_id"]
+            isOneToOne: false
             referencedRelation: "institution_settings"
             referencedColumns: ["id"]
           },
@@ -175,7 +182,37 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      institution_public: {
+        Row: {
+          about: string | null
+          address: string | null
+          email: string | null
+          id: number | null
+          logo_path: string | null
+          name: string | null
+          website: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          about?: string | null
+          address?: string | null
+          email?: string | null
+          id?: number | null
+          logo_path?: string | null
+          name?: string | null
+          website?: string | null
+        }
+        Update: {
+          about?: string | null
+          address?: string | null
+          email?: string | null
+          id?: number | null
+          logo_path?: string | null
+          name?: string | null
+          website?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       current_user_is_admin: {
