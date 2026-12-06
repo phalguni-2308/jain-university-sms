@@ -13,9 +13,9 @@ import {
   updateStudentSchema,
 } from "@/lib/admin.schemas";
 
-async function signStudentPhotos(
+async function signStudentPhotos<T extends { photo_path: string | null }>(
   client: SupabaseClient<Database>,
-  rows: Tables<"students">[],
+  rows: T[],
 ) {
   const paths = [...new Set(rows.flatMap((row) => (row.photo_path ? [row.photo_path] : [])))];
   const urls = new Map<string, string>();
