@@ -6,7 +6,7 @@ CREATE OR REPLACE FUNCTION public.search_students(
 RETURNS TABLE (
   id uuid,
   student_id text,
-  full_name text,
+  name text,
   course text,
   semester text,
   batch text,
@@ -24,7 +24,7 @@ AS $$
   SELECT
     s.id,
     s.student_id,
-    s.full_name,
+    s.name,
     s.course,
     s.semester,
     s.batch,
@@ -38,7 +38,7 @@ AS $$
     AND (
       nullif(btrim(coalesce(p_query, '')), '') IS NULL
       OR s.student_id ILIKE '%' || replace(replace(replace(btrim(p_query), E'\\', E'\\\\'), '%', E'\\%'), '_', E'\\_') || '%' ESCAPE E'\\'
-      OR s.full_name ILIKE '%' || replace(replace(replace(btrim(p_query), E'\\', E'\\\\'), '%', E'\\%'), '_', E'\\_') || '%' ESCAPE E'\\'
+      OR s.name ILIKE '%' || replace(replace(replace(btrim(p_query), E'\\', E'\\\\'), '%', E'\\%'), '_', E'\\_') || '%' ESCAPE E'\\'
     )
   ORDER BY s.created_at DESC
   LIMIT least(greatest(coalesce(p_page_size, 20), 1), 50)

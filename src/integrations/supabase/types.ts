@@ -106,7 +106,7 @@ export type Database = {
           batch: string
           course: string
           created_at: string
-          full_name: string
+          name: string
           id: string
           institution_id: number
           photo_path: string | null
@@ -121,7 +121,7 @@ export type Database = {
           batch: string
           course: string
           created_at?: string
-          full_name: string
+          name: string
           id?: string
           institution_id?: number
           photo_path?: string | null
@@ -135,7 +135,7 @@ export type Database = {
           batch?: string
           course?: string
           created_at?: string
-          full_name?: string
+          name?: string
           id?: string
           institution_id?: number
           photo_path?: string | null
@@ -233,7 +233,7 @@ export type Database = {
           batch: string
           course: string
           created_at: string
-          full_name: string
+          name: string
           id: string
           photo_path: string
           semester: string

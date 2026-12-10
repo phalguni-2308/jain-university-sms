@@ -1,102 +1,255 @@
 import { useState, type FormEvent } from "react";
-import { createFileRoute } from "@tanstack/react-router";
-import { FileCheck2, Search, ShieldCheck } from "lucide-react";
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { BadgeCheck, Loader2, Search, SearchX, TriangleAlert } from "lucide-react";
 
+import { supabase } from "@/integrations/supabase/client";
+
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { SiteFooter, SiteHeader } from "@/components/site-header";
-import campusBuilding from "@/assets/jain-university-campus-building.jpeg.asset.json";
+import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/verify")({
-  head: () => ({
-    meta: [
-      { title: "Student record verification | JAIN University" },
-      {
-        name: "description",
-        content: "Search for a JAIN University student record using its student ID.",
-      },
-      { property: "og:title", content: "Student record verification | JAIN University" },
-      {
-        property: "og:description",
-        content: "Verify a JAIN University academic record by student ID.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: VerificationPage,
+  component: VerifyPage,
 });
 
-function VerificationPage() {
-  const [studentId, setStudentId] = useState("");
-  const [searchedId, setSearchedId] = useState("");
+interface VerifiedStudent {
+  student_id: string;
+  full_name: string;
+  course: string;
+  semester: string | number;
+  batch: string;
+  admission_date: string;
+  status: string;
+}
 
-  function handleSearch(event: FormEvent<HTMLFormElement>) {
+type SearchState =
+  | { type: "idle" }
+  | { type: "loading" }
+  | { type: "found"; student: VerifiedStudent }
+  | { type: "not_found"; studentId: string }
+  | { type: "error"; message: string };
+
+type BadgeVariant = "default" | "secondary" | "destructive" | "outline";
+
+function getStatusVariant(status: string): BadgeVariant {
+  switch (status.toLowerCase()) {
+    case "active":
+      return "default";
+    case "inactive":
+      return "secondary";
+    case "graduated":
+      return "outline";
+    case "suspended":
+      return "destructive";
+    default:
+      return "secondary";
+  }
+}
+
+function formatStatus(status: string): string {
+  if (!status) return "Unknown";
+  return status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
+}
+
+function formatDate(value: string): string {
+  if (!value) return "-";
+  const date = new Date(`${value.slice(0, 10)}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function getErrorMessage(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "message" in error &&
+    typeof (error as { message: unknown }).message === "string"
+  ) {
+    return (error as { message: string }).message;
+  }
+  return "Something went wrong. Please try again.";
+}
+
+interface DetailRowProps {
+  label: string;
+  children: React.ReactNode;
+}
+
+function DetailRow({ label, children }: DetailRowProps) {
+  return (
+    <div className="flex flex-col gap-1 border-b py-3 last:border-b-0 sm:flex-row sm:items-center sm:justify-between">
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd className="text-sm font-medium sm:text-right">{children}</dd>
+    </div>
+  );
+}
+
+function VerifyPage() {
+  const [studentId, setStudentId] = useState<string>("");
+  const [state, setState] = useState<SearchState>({ type: "idle" });
+
+  const isLoading = state.type === "loading";
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const normalizedId = studentId.trim().toUpperCase();
-    if (normalizedId.length === 0) return;
-    setSearchedId(normalizedId);
+
+    const query = studentId.trim();
+    if (!query) {
+      setState({ type: "error", message: "Enter a student ID to verify." });
+      return;
+    }
+
+    setState({ type: "loading" });
+
+    try {
+      // Only the fields shown on this page are requested.
+      const { data, error } = await supabase
+        .from("students")
+        .select(
+          "student_id, full_name, course, semester, batch, admission_date, status"
+        )
+        .eq("student_id", query)
+        .limit(1);
+
+      if (error) throw error;
+
+      const row = data && data.length > 0 ? data[0] : null;
+
+      if (!row) {
+        setState({ type: "not_found", studentId: query });
+        return;
+      }
+
+      setState({
+        type: "found",
+        student: row as unknown as VerifiedStudent,
+      });
+    } catch (error) {
+      setState({ type: "error", message: getErrorMessage(error) });
+    }
   }
 
   return (
-    <>
-      <SiteHeader active="verify" />
-      <main className="verify-main">
-        <div className="verify-heading">
-          <p className="section-eyebrow">JAIN University records</p>
-          <h1>Student verification</h1>
-          <p>Search for a student’s academic record by student ID.</p>
+    <div className="min-h-screen bg-muted/30">
+      <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center gap-6 px-4 py-10">
+        <div className="space-y-2 text-center">
+          <h1 className="text-2xl font-semibold tracking-tight">
+            Student Verification
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Enter a student ID to confirm enrollment details.
+          </p>
         </div>
-        <div className="verify-layout">
-          <section className="verify-panel" aria-labelledby="verify-title">
-            <div className="flex items-center gap-3">
-              <span className="contact-detail__icon"><FileCheck2 size={20} aria-hidden="true" /></span>
-              <h2 id="verify-title">Verify a student record</h2>
-            </div>
-            <form onSubmit={handleSearch}>
-              <label className="verify-panel__label" htmlFor="student-id">Student ID</label>
-              <div className="verify-search-row">
-                <Input
-                  id="student-id"
-                  name="studentId"
-                  value={studentId}
-                  onChange={(event) => {
-                    setStudentId(event.target.value);
-                    setSearchedId("");
-                  }}
-                  autoCapitalize="characters"
-                  autoComplete="off"
-                  maxLength={32}
-                  pattern="[A-Za-z0-9][A-Za-z0-9/-]{0,31}"
-                  placeholder="Enter student ID"
-                  required
-                  aria-describedby="student-id-hint"
-                />
-                <Button type="submit"><Search aria-hidden="true" /> Search record</Button>
-              </div>
-              <p id="student-id-hint" className="verify-hint">Use the ID shown on the student’s university record.</p>
-            </form>
-            {searchedId && (
-              <div className="verify-result" role="status" aria-live="polite">
-                <Search size={19} aria-hidden="true" />
-                <div>
-                  <strong>No Record Found</strong>
-                  <p>No student record matches {searchedId}. Check the ID and try again.</p>
+
+        <Card>
+          <CardContent className="pt-6">
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+              <div className="space-y-2">
+                <Label htmlFor="student-id">Student ID</Label>
+                <div className="flex gap-2">
+                  <Input
+                    id="student-id"
+                    value={studentId}
+                    onChange={(event) => setStudentId(event.target.value)}
+                    placeholder="e.g. STU-2024-001"
+                    autoComplete="off"
+                    autoFocus
+                    disabled={isLoading}
+                  />
+                  <Button type="submit" disabled={isLoading}>
+                    {isLoading ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <Search className="mr-2 h-4 w-4" />
+                    )}
+                    Verify
+                  </Button>
                 </div>
               </div>
-            )}
-          </section>
-          <aside className="verify-aside">
-            <div>
-              <span className="verify-aside__icon"><ShieldCheck size={23} aria-hidden="true" /></span>
-              <h2>Official university records</h2>
-              <p>Student records are issued and maintained by JAIN (Deemed-to-be University).</p>
+            </form>
+
+            <div className="mt-6 flex flex-col items-center gap-3 border-t pt-6 text-center">
+              <p className="text-sm text-muted-foreground">
+                Are you an administrator?
+              </p>
+              <Button asChild variant="outline">
+                <Link to="/login">Admin Login</Link>
+              </Button>
             </div>
-            <img src={campusBuilding.url} alt="JAIN University academic building" loading="lazy" />
-          </aside>
-        </div>
+          </CardContent>
+        </Card>
+
+        {state.type === "found" && (
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-2 text-primary">
+                <BadgeCheck className="h-5 w-5" />
+                <CardTitle className="text-lg">Student found</CardTitle>
+              </div>
+              <CardDescription>
+                This student is registered in our records.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <dl>
+                <DetailRow label="Student Name">
+                  {state.student.full_name}
+                </DetailRow>
+                <DetailRow label="Student ID">
+                  {state.student.student_id}
+                </DetailRow>
+                <DetailRow label="Course">{state.student.course}</DetailRow>
+                <DetailRow label="Semester">{state.student.semester}</DetailRow>
+                <DetailRow label="Batch">{state.student.batch}</DetailRow>
+                <DetailRow label="Admission Date">
+                  {formatDate(state.student.admission_date)}
+                </DetailRow>
+                <DetailRow label="Status">
+                  <Badge variant={getStatusVariant(state.student.status)}>
+                    {formatStatus(state.student.status)}
+                  </Badge>
+                </DetailRow>
+              </dl>
+            </CardContent>
+          </Card>
+        )}
+
+        {state.type === "not_found" && (
+          <Card role="status">
+            <CardContent className="flex flex-col items-center gap-2 py-8 text-center">
+              <SearchX className="h-8 w-8 text-muted-foreground" />
+              <p className="text-base font-medium">Student not found</p>
+              <p className="text-sm text-muted-foreground">
+                No record matches "{state.studentId}". Check the ID and try
+                again.
+              </p>
+            </CardContent>
+          </Card>
+        )}
+
+        {state.type === "error" && (
+          <Card role="alert">
+            <CardContent className="flex flex-col items-center gap-2 py-8 text-center">
+              <TriangleAlert className="h-8 w-8 text-destructive" />
+              <p className="text-base font-medium">Verification failed</p>
+              <p className="text-sm text-muted-foreground">{state.message}</p>
+            </CardContent>
+          </Card>
+        )}
       </main>
-      <SiteFooter />
-    </>
+    </div>
   );
 }

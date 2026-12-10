@@ -43,7 +43,7 @@ export const getDashboardStats = createServerFn({ method: "GET" })
       context.supabase.from("students").select("id", { count: "exact", head: true }).eq("status", "graduated"),
       context.supabase
         .from("students")
-        .select("id, institution_id, student_id, full_name, course, semester, batch, admission_date, status, photo_path, created_at, updated_at")
+        .select("id, institution_id, student_id, name, course, semester, batch, admission_date, status, photo_path, created_at, updated_at")
         .order("created_at", { ascending: false })
         .limit(8),
     ]);
@@ -92,14 +92,14 @@ export const createStudentRecord = createServerFn({ method: "POST" })
       .from("students")
       .insert({
         student_id: data.studentId,
-        full_name: data.fullName,
+        name: data.fullName,
         course: data.course,
         semester: data.semester,
         batch: data.batch,
         admission_date: data.admissionDate,
         status: data.status,
       })
-      .select("id, student_id, full_name, course, semester, batch, admission_date, status, photo_path, created_at, updated_at, institution_id")
+      .select("id, student_id, name, course, semester, batch, admission_date, status, photo_path, created_at, updated_at, institution_id")
       .single();
     if (error || !student) throw new Error("Student record could not be saved.");
     return student;
@@ -114,7 +114,7 @@ export const updateStudentRecord = createServerFn({ method: "POST" })
       .from("students")
       .update({
         student_id: fields.studentId,
-        full_name: fields.fullName,
+        name: fields.fullName,
         course: fields.course,
         semester: fields.semester,
         batch: fields.batch,
@@ -123,7 +123,7 @@ export const updateStudentRecord = createServerFn({ method: "POST" })
         updated_at: new Date().toISOString(),
       })
       .eq("id", id)
-      .select("id, student_id, full_name, course, semester, batch, admission_date, status, photo_path, created_at, updated_at, institution_id")
+      .select("id, student_id, name, course, semester, batch, admission_date, status, photo_path, created_at, updated_at, institution_id")
       .single();
     if (error || !student) throw new Error("Student record could not be updated.");
     return student;

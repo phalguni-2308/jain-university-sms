@@ -70,7 +70,7 @@ export const verifyStudentRecord = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: student, error } = await supabaseAdmin
       .from("students")
-      .select("id, student_id, full_name, course, semester, batch, admission_date, status, photo_path, institution_id")
+      .select("id, student_id, name, course, semester, batch, admission_date, status, photo_path, institution_id")
       .eq("student_id", data.studentId)
       .maybeSingle();
 
@@ -94,7 +94,7 @@ export const verifyStudentRecord = createServerFn({ method: "POST" })
 
     return {
       studentId: student.student_id,
-      fullName: student.full_name,
+      fullName: student.name,
       course: student.course,
       semester: student.semester,
       batch: student.batch,

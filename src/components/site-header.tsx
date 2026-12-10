@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import logoAsset from "@/assets/jain-university-logo.jpeg.asset.json";
+const logo = "/images/logo.jpeg";
 
 const sectionLinks = [
   { label: "About", hash: "about" },
@@ -24,7 +24,7 @@ export function SiteHeader({ active }: { active?: "verify" }) {
           aria-label="JAIN University home"
           onClick={() => setMenuOpen(false)}
         >
-          <img src={logoAsset.url} alt="JAIN University" />
+          <img src={logo} alt="JAIN University" />
           <span className="site-brand__rule" aria-hidden="true" />
           <span className="site-brand__caption">Deemed-to-be University</span>
         </Link>

@@ -114,7 +114,7 @@ CREATE TABLE public.students (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   institution_id smallint NOT NULL DEFAULT 1 REFERENCES public.institution_settings(id) ON DELETE RESTRICT,
   student_id text NOT NULL UNIQUE CHECK (student_id ~ '^[A-Za-z0-9][A-Za-z0-9/-]{0,31}$'),
-  full_name text NOT NULL CHECK (length(btrim(full_name)) BETWEEN 1 AND 150),
+  name text NOT NULL CHECK (length(btrim(name)) BETWEEN 1 AND 150),
   course text NOT NULL CHECK (length(btrim(course)) BETWEEN 1 AND 160),
   semester text NOT NULL CHECK (length(btrim(semester)) BETWEEN 1 AND 40),
   batch text NOT NULL CHECK (length(btrim(batch)) BETWEEN 1 AND 40),

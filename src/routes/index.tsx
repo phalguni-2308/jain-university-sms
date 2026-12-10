@@ -16,10 +16,9 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
-import campusAerial from "@/assets/jain-university-campus-aerial.jpeg.asset.json";
-import campusBuilding from "@/assets/jain-university-campus-building.jpeg.asset.json";
-import campusSignage from "@/assets/jain-university-signage.jpeg.asset.json";
-
+const campusAerial = "/images/campus-aerial.jpeg";
+const campusBuilding = "/images/campus-building.jpeg";
+const campusSignage = "/images/signage.jpeg";
 const programs = [
   {
     title: "Commerce, management & law",
@@ -77,10 +76,15 @@ export const Route = createFileRoute("/")({
 function HomePage() {
   return (
     <>
+      
       <SiteHeader />
       <main>
         <section className="campus-hero" aria-labelledby="hero-title">
-          <img className="campus-hero__image" src={campusAerial.url} alt="Aerial view of a JAIN University campus" />
+          <img
+  className="campus-hero__image"
+  src={campusAerial}
+  alt="Aerial view of a JAIN University campus"
+/>
           <div className="campus-hero__content">
             <div className="campus-hero__copy">
               <p className="hero-eyebrow">JAIN · DEEMED-TO-BE UNIVERSITY</p>
@@ -110,7 +114,7 @@ function HomePage() {
 
         <section id="about" className="section-wrap about-grid">
           <div className="about-image-frame">
-            <img src={campusSignage.url} alt="JAIN University entrance signage" loading="lazy" />
+            <img src={campusSignage} alt="JAIN University entrance signage" loading="lazy" />
           </div>
           <div className="about-copy">
             <p className="section-eyebrow">A university with purpose</p>
@@ -213,23 +217,41 @@ function HomePage() {
                 </a>
               </Button>
             </div>
-            <img className="contact-photo" src={campusBuilding.url} alt="A JAIN University academic building" loading="lazy" />
+            <img className="contact-photo" src={campusBuilding} alt="A JAIN University academic building" loading="lazy" />
           </div>
         </section>
 
         <section className="bg-brand-mist">
-          <div className="section-wrap flex flex-col items-start gap-5 py-12 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="section-eyebrow">For alumni, employers and the community</p>
-              <h2 className="m-0 max-w-2xl font-display text-2xl font-bold text-ink">
-                Confirm a student’s JAIN University record.
-              </h2>
-            </div>
-            <Button asChild>
-              <Link to="/verify">Open verification <ArrowRight aria-hidden="true" /></Link>
-            </Button>
-          </div>
-        </section>
+  <div className="section-wrap flex flex-col items-center gap-6 py-12">
+    <div className="text-center">
+      <p className="section-eyebrow">
+        For alumni, employers and the community
+      </p>
+
+      <h2 className="m-0 font-display text-2xl font-bold text-ink">
+        Confirm a student's JAIN University record.
+      </h2>
+    </div>
+
+    <Button asChild size="lg">
+      <Link to="/verify">
+        Verify Student <ArrowRight aria-hidden="true" />
+      </Link>
+    </Button>
+
+    <div className="mt-8 text-center">
+      <p className="text-sm text-muted-foreground mb-3">
+        Are you an administrator?
+      </p>
+
+      <Button asChild variant="outline">
+        <Link to="/login">
+          Admin Login
+        </Link>
+      </Button>
+    </div>
+  </div>
+</section>
       </main>
       <SiteFooter />
     </>
