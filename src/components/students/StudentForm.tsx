@@ -35,7 +35,7 @@ export const studentFormSchema = z.object({
     .trim()
     .min(1, "Student ID is required")
     .max(50, "Student ID must be 50 characters or fewer"),
-  name: z
+  full_name: z
     .string()
     .trim()
     .min(2, "Full name must be at least 2 characters")
@@ -59,6 +59,18 @@ export const studentFormSchema = z.object({
   status: z.enum(STUDENT_STATUSES, {
     message: "Select a status",
   }),
+  program: z.string().trim().max(100, "Program must be 100 characters or fewer"),
+  branch: z.string().trim().max(100, "Branch must be 100 characters or fewer"),
+  session: z.string().trim().max(20, "Session must be 20 characters or fewer"),
+  passing_year: z
+    .string()
+    .trim()
+    .regex(/^(\d{4})?$/, "Enter a 4-digit year")
+    .refine(
+      (value) =>
+        value === "" || (Number(value) >= 1900 && Number(value) <= 2100),
+      "Year must be between 1900 and 2100"
+    ),
 });
 
 export type StudentFormValues = z.infer<typeof studentFormSchema>;
@@ -76,12 +88,16 @@ export interface StudentFormProps {
 
 const emptyValues: StudentFormValues = {
   student_id: "",
-  name: "",
+  full_name: "",
   course: "",
   semester: "",
   batch: "",
   admission_date: "",
   status: "active",
+  program: "",
+  branch: "",
+  session: "",
+  passing_year: "",
 };
 
 function toFormValues(
@@ -96,7 +112,7 @@ function toFormValues(
 
   return {
     student_id: student.student_id ?? "",
-    name: student.name ?? "",
+    full_name: student.full_name ?? "",
     course: student.course ?? "",
     semester:
       student.semester !== undefined && student.semester !== null
@@ -108,6 +124,14 @@ function toFormValues(
       ? String(student.admission_date).slice(0, 10)
       : "",
     status,
+    program: student.program ?? "",
+    branch: student.branch ?? "",
+    session: student.session ?? "",
+    // The database stores a number, but the input works with text.
+    passing_year:
+      student.passing_year !== undefined && student.passing_year !== null
+        ? String(student.passing_year)
+        : "",
   };
 }
 
@@ -178,7 +202,7 @@ export default function StudentForm({
 
           <FormField
             control={form.control}
-            name="name"
+            name="full_name"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Full name</FormLabel>
@@ -294,6 +318,84 @@ export default function StudentForm({
               </FormItem>
             )}
           />
+
+          <FormField
+            control={form.control}
+            name="program"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Program</FormLabel>
+                <FormControl>
+                  <Input
+                    placeholder="e.g. B.Tech"
+                    autoComplete="off"
+                    disabled={isBusy}
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="branch"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Branch</FormLabel>
+                <FormControl>
+                  <Input
+                    placeholder="e.g. Computer Science"
+                    autoComplete="off"
+                    disabled={isBusy}
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="session"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Session</FormLabel>
+                <FormControl>
+                  <Input
+                    placeholder="e.g. 2024-25"
+                    autoComplete="off"
+                    disabled={isBusy}
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="passing_year"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Passing Year</FormLabel>
+                <FormControl>
+                  <Input
+                    placeholder="e.g. 2028"
+                    inputMode="numeric"
+                    maxLength={4}
+                    autoComplete="off"
+                    disabled={isBusy}
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
         </div>
 
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -316,4 +418,3 @@ export default function StudentForm({
     </Form>
   );
 }
-

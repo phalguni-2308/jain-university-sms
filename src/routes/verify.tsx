@@ -22,12 +22,16 @@ export const Route = createFileRoute("/verify")({
 
 interface VerifiedStudent {
   student_id: string;
-  name: string;
+  full_name: string;
   course: string;
   semester: string | number;
   batch: string;
   admission_date: string;
   status: string;
+  program?: string | null;
+  branch?: string | null;
+  session?: string | null;
+  passing_year?: number | null;
 }
 
 type SearchState =
@@ -119,7 +123,7 @@ function VerifyPage() {
       const { data, error } = await supabase
         .from("students")
         .select(
-          "student_id, name, course, semester, batch, admission_date, status"
+          "student_id, full_name, course, semester, batch, admission_date, status, program, branch, session, passing_year"
         )
         .eq("student_id", query)
         .limit(1);
@@ -206,16 +210,28 @@ function VerifyPage() {
             <CardContent>
               <dl>
                 <DetailRow label="Student Name">
-                  {state.student.name}
+                  {state.student.full_name}
                 </DetailRow>
                 <DetailRow label="Student ID">
                   {state.student.student_id}
                 </DetailRow>
                 <DetailRow label="Course">{state.student.course}</DetailRow>
+                <DetailRow label="Program">
+                  {state.student.program || "-"}
+                </DetailRow>
+                <DetailRow label="Branch">
+                  {state.student.branch || "-"}
+                </DetailRow>
                 <DetailRow label="Semester">{state.student.semester}</DetailRow>
                 <DetailRow label="Batch">{state.student.batch}</DetailRow>
+                <DetailRow label="Session">
+                  {state.student.session || "-"}
+                </DetailRow>
                 <DetailRow label="Admission Date">
                   {formatDate(state.student.admission_date)}
+                </DetailRow>
+                <DetailRow label="Passing Year">
+                  {state.student.passing_year ?? "-"}
                 </DetailRow>
                 <DetailRow label="Status">
                   <Badge variant={getStatusVariant(state.student.status)}>

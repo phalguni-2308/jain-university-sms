@@ -13,12 +13,16 @@ export async function getStudents() {
 
 export async function addStudent(student: {
   student_id: string;
-  name: string;
+  full_name: string;
   course: string;
   semester: string;
   batch: string;
   admission_date: string;
   status: string;
+  program?: string | null;
+  branch?: string | null;
+  session?: string | null;
+  passing_year?: number | null;
   institution_id?: number;
   photo_path?: string | null;
 }) {
@@ -42,12 +46,16 @@ export async function updateStudent(
   id: string,
   student: Partial<{
     student_id: string;
-    name: string;
+    full_name: string;
     course: string;
     semester: string;
     batch: string;
     admission_date: string;
     status: string;
+    program: string | null;
+    branch: string | null;
+    session: string | null;
+    passing_year: number | null;
     institution_id?: number;
     photo_path?: string | null;
   }>

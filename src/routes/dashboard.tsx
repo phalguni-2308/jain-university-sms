@@ -94,7 +94,7 @@ function DashboardPage() {
     return students.filter((student) =>
       [
         student.student_id,
-        student.name,
+        student.full_name,
         student.course,
         String(student.semester ?? ""),
         student.batch,
@@ -111,20 +111,34 @@ function DashboardPage() {
     if (!editingStudent) return null;
     return {
       student_id: editingStudent.student_id,
-      name: editingStudent.name,
+      full_name: editingStudent.full_name,
       course: editingStudent.course,
       semester: String(editingStudent.semester ?? ""),
       batch: editingStudent.batch,
       admission_date: editingStudent.admission_date,
       status: editingStudent.status as StudentFormValues["status"],
+      program: editingStudent.program ?? "",
+      branch: editingStudent.branch ?? "",
+      session: editingStudent.session ?? "",
+      passing_year:
+        editingStudent.passing_year !== null &&
+        editingStudent.passing_year !== undefined
+          ? String(editingStudent.passing_year)
+          : "",
     };
   }, [editingStudent]);
 
   async function handleAddStudent(values: StudentFormValues) {
     try {
-      await addStudent(values);
+      await addStudent({
+        ...values,
+        program: values.program || null,
+        branch: values.branch || null,
+        session: values.session || null,
+        passing_year: values.passing_year ? Number(values.passing_year) : null,
+      });
       await loadStudents();
-      notify("success", `${values.name} was added.`);
+      notify("success", `${values.full_name} was added.`);
     } catch (error) {
       notify("error", getErrorMessage(error));
       // Re-throw so the form keeps the entered values for another try.
@@ -136,10 +150,16 @@ function DashboardPage() {
     if (!editingStudent) return;
 
     try {
-      await updateStudent(editingStudent.id, values);
+      await updateStudent(editingStudent.id, {
+        ...values,
+        program: values.program || null,
+        branch: values.branch || null,
+        session: values.session || null,
+        passing_year: values.passing_year ? Number(values.passing_year) : null,
+      });
       setEditingStudent(null);
       await loadStudents();
-      notify("success", `${values.name} was updated.`);
+      notify("success", `${values.full_name} was updated.`);
     } catch (error) {
       notify("error", getErrorMessage(error));
       throw error;
@@ -150,7 +170,7 @@ function DashboardPage() {
     try {
       await deleteStudent(student.id);
       await loadStudents();
-      notify("success", `${student.name} was deleted.`);
+      notify("success", `${student.full_name} was deleted.`);
     } catch (error) {
       notify("error", getErrorMessage(error));
       // Re-throw so the confirmation dialog stays open.
@@ -273,7 +293,7 @@ function DashboardPage() {
             <DialogTitle>Edit student</DialogTitle>
             <DialogDescription>
               Update the details for{" "}
-              {editingStudent ? editingStudent.name : "this student"}.
+              {editingStudent ? editingStudent.full_name : "this student"}.
             </DialogDescription>
           </DialogHeader>
           {editInitialValues && (
