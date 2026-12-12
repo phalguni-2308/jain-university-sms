@@ -94,7 +94,7 @@ function DashboardPage() {
     return students.filter((student) =>
       [
         student.student_id,
-        student.full_name,
+        student.name,
         student.course,
         String(student.semester ?? ""),
         student.batch,
@@ -111,7 +111,7 @@ function DashboardPage() {
     if (!editingStudent) return null;
     return {
       student_id: editingStudent.student_id,
-      full_name: editingStudent.full_name,
+      name: editingStudent.name,
       course: editingStudent.course,
       semester: String(editingStudent.semester ?? ""),
       batch: editingStudent.batch,
@@ -138,7 +138,7 @@ function DashboardPage() {
         passing_year: values.passing_year ? Number(values.passing_year) : null,
       });
       await loadStudents();
-      notify("success", `${values.full_name} was added.`);
+      notify("success", `${values.name} was added.`);
     } catch (error) {
       notify("error", getErrorMessage(error));
       // Re-throw so the form keeps the entered values for another try.
@@ -159,7 +159,7 @@ function DashboardPage() {
       });
       setEditingStudent(null);
       await loadStudents();
-      notify("success", `${values.full_name} was updated.`);
+      notify("success", `${values.name} was updated.`);
     } catch (error) {
       notify("error", getErrorMessage(error));
       throw error;
@@ -170,7 +170,7 @@ function DashboardPage() {
     try {
       await deleteStudent(student.id);
       await loadStudents();
-      notify("success", `${student.full_name} was deleted.`);
+      notify("success", `${student.name} was deleted.`);
     } catch (error) {
       notify("error", getErrorMessage(error));
       // Re-throw so the confirmation dialog stays open.
@@ -293,7 +293,7 @@ function DashboardPage() {
             <DialogTitle>Edit student</DialogTitle>
             <DialogDescription>
               Update the details for{" "}
-              {editingStudent ? editingStudent.full_name : "this student"}.
+              {editingStudent ? editingStudent.name : "this student"}.
             </DialogDescription>
           </DialogHeader>
           {editInitialValues && (

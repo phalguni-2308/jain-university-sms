@@ -35,7 +35,7 @@ export const studentFormSchema = z.object({
     .trim()
     .min(1, "Student ID is required")
     .max(50, "Student ID must be 50 characters or fewer"),
-  full_name: z
+  name: z
     .string()
     .trim()
     .min(2, "Full name must be at least 2 characters")
@@ -88,7 +88,7 @@ export interface StudentFormProps {
 
 const emptyValues: StudentFormValues = {
   student_id: "",
-  full_name: "",
+  name: "",
   course: "",
   semester: "",
   batch: "",
@@ -112,7 +112,7 @@ function toFormValues(
 
   return {
     student_id: student.student_id ?? "",
-    full_name: student.full_name ?? "",
+    name: student.name ?? "",
     course: student.course ?? "",
     semester:
       student.semester !== undefined && student.semester !== null
@@ -202,7 +202,7 @@ export default function StudentForm({
 
           <FormField
             control={form.control}
-            name="full_name"
+            name="name"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Full name</FormLabel>
