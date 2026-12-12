@@ -13,7 +13,7 @@ export async function getStudents() {
 
 export async function addStudent(student: {
   student_id: string;
-  full_name: string;
+  name: string;
   course: string;
   semester: string;
   batch: string;
@@ -46,7 +46,7 @@ export async function updateStudent(
   id: string,
   student: Partial<{
     student_id: string;
-    full_name: string;
+    name: string;
     course: string;
     semester: string;
     batch: string;
