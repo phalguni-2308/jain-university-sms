@@ -22,7 +22,7 @@ export const Route = createFileRoute("/verify")({
 
 interface VerifiedStudent {
   student_id: string;
-  full_name: string;
+  name: string;
   course: string;
   semester: string | number;
   batch: string;
@@ -119,7 +119,7 @@ function VerifyPage() {
       const { data, error } = await supabase
         .from("students")
         .select(
-          "student_id, full_name, course, semester, batch, admission_date, status"
+          "student_id, name, course, semester, batch, admission_date, status"
         )
         .eq("student_id", query)
         .limit(1);
@@ -206,7 +206,7 @@ function VerifyPage() {
             <CardContent>
               <dl>
                 <DetailRow label="Student Name">
-                  {state.student.full_name}
+                  {state.student.name}
                 </DetailRow>
                 <DetailRow label="Student ID">
                   {state.student.student_id}
